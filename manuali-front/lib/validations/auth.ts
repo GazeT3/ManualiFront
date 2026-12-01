@@ -21,26 +21,31 @@ export const registroSchema = z
     senha: z.string().min(8, "A senha deve ter no mínimo 8 caracteres"),
     documento: z.string().optional(),
     biografia: z.string().optional(),
+    experiencia: z.string().optional(),
+    telefone: z.string().optional(),
+    cep: z.string().optional(),
   })
   .superRefine((data, ctx) => {
-    // CPF/CNPJ e biografia só são exigidos para quem vai vender
-    if (data.tipo !== "artesao") return
-
-    const digits = onlyDigits(data.documento ?? "")
-    if (digits.length !== 11 && digits.length !== 14) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["documento"],
-        message: "Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido",
-      })
+    if (data.tipo === "artesao") {
+      const digits = onlyDigits(data.documento ?? "")
+      if (digits.length !== 11 && digits.length !== 14) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["documento"],
+          message: "Informe um CPF (11 dígitos) ou CNPJ (14 dígitos) válido",
+        })
+      }
     }
 
-    if (!data.biografia || data.biografia.trim().length < 20) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["biografia"],
-        message: "Conte um pouco mais sobre você (mín. 20 caracteres)",
-      })
+    if (data.tipo === "consumidor") {
+      const digits = onlyDigits(data.cep ?? "")
+      if (digits.length !== 8) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["cep"],
+          message: "Informe um CEP válido com 8 dígitos",
+        })
+      }
     }
   })
 

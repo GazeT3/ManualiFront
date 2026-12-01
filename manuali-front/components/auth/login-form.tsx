@@ -40,8 +40,18 @@ export function LoginForm() {
 
       <Tabs value={tipo} onValueChange={(v) => setValue("tipo", v as UserType)}>
         <TabsList>
-          <TabsTrigger value="artesao">Artesão</TabsTrigger>
-          <TabsTrigger value="consumidor">Consumidor</TabsTrigger>
+          <TabsTrigger
+            value="artesao"
+            className="data-[active]:!bg-primary data-[active]:text-primary-foreground"
+          >
+            Artesão
+          </TabsTrigger>
+          <TabsTrigger
+            value="consumidor"
+            className="data-[active]:!bg-primary data-[active]:text-primary-foreground"
+          >
+            Consumidor
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 
