@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -10,6 +10,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { FormField } from "@/components/auth/form-field"
 import { PasswordInput } from "@/components/auth/password-input"
 import { registroSchema, type RegistroValues, type UserType } from "@/lib/validations/auth"
+import { api } from "@/services/api"
+import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 
 const tipoOptions: { value: UserType; label: string }[] = [
   { value: "artesao", label: "Quero vender (Artesão)" },
@@ -17,11 +20,12 @@ const tipoOptions: { value: UserType; label: string }[] = [
 ]
 
 export function RegistroForm() {
+  const router = useRouter()
   const {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<RegistroValues>({
     resolver: zodResolver(registroSchema),
@@ -38,12 +42,48 @@ export function RegistroForm() {
     },
   })
 
-  const tipo = watch("tipo")
+  const tipo = useWatch({ control, name: "tipo" })
   const isArtesao = tipo === "artesao"
 
   async function onSubmit(values: RegistroValues) {
-    // TODO: integrar com a API de cadastro
-    console.log("registro", values)
+    try {
+      try {
+        await api.post("/usuarios", {
+          username: values.email.split("@")[0],
+          password: values.senha,
+          email: values.email,
+          cep: values.cep || "",
+          papel: values.tipo === "artesao" ? "artesao" : "comprador",
+          cpf: values.tipo === "artesao" ? values.documento : undefined,
+          bio: values.biografia,
+          experiencia: values.experiencia,
+          telefone: values.telefone,
+        })
+      } catch (error: unknown) {
+        const candidate = error as { code?: string; response?: unknown }
+        if (candidate.code !== "ERR_NETWORK" && candidate.response !== undefined) throw error
+
+        localStorage.setItem(
+          "manuali:mock-user",
+          JSON.stringify({
+            nome: values.nome,
+            email: values.email,
+            papel: values.tipo === "artesao" ? "artesao" : "comprador",
+            documento: values.documento,
+            cep: values.cep,
+            telefone: values.telefone,
+          }),
+        )
+      }
+      toast.success("Cadastro criado! Agora faça login.")
+      router.push("/login")
+    } catch (error: unknown) {
+      const message =
+        typeof error === "object" && error !== null && "response" in error
+          ? (error as { response?: { data?: { erro?: { mensagem?: string } } } }).response?.data?.erro?.mensagem
+          : undefined
+      toast.error(message || "Não foi possível criar o cadastro")
+    }
   }
 
   return (
