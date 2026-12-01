@@ -63,15 +63,23 @@ export function AddressStep() {
       let pedido: { id: string | number; data?: string; total?: number }
 
       try {
-        const response = await api.post("/pedidos", {
-          cep: values.cep,
-          endereco: enderecoCompleto,
-          itens: items.map((item) => ({
-            produtoId: Number(item.id),
-            quantidade: item.quantity,
-          })),
+        await Promise.all(
+          items.map((item) =>
+            api.post("/carrinho/itens", {
+              identificadorProduto: item.id,
+              quantidade: item.quantity,
+            }),
+          ),
+        )
+        const response = await api.post("/checkout", {
+          nomeComprador: "Comprador Manuali",
+          enderecoEntrega: enderecoCompleto,
         })
-        pedido = response.data.data
+        pedido = {
+          id: response.data.identificadorPedido,
+          data: response.data.dataCriacaoIso,
+          total: Number(response.data.valorTotalEmCentavos ?? 0) / 100,
+        }
       } catch (error: unknown) {
         const candidate = error as { code?: string; response?: unknown }
         if (candidate.code !== "ERR_NETWORK" && candidate.response !== undefined) throw error

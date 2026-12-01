@@ -48,17 +48,22 @@ export function RegistroForm() {
   async function onSubmit(values: RegistroValues) {
     try {
       try {
-        await api.post("/usuarios", {
-          username: values.email.split("@")[0],
-          password: values.senha,
-          email: values.email,
-          cep: values.cep || "",
-          papel: values.tipo === "artesao" ? "artesao" : "comprador",
-          cpf: values.tipo === "artesao" ? values.documento : undefined,
-          bio: values.biografia,
-          experiencia: values.experiencia,
-          telefone: values.telefone,
-        })
+        if (values.tipo === "artesao") {
+          await api.post("/auth/register/artesao", {
+            nomeCompleto: values.nome,
+            nomeAtelie: values.nome,
+            enderecoEmail: values.email,
+            senhaAcesso: values.senha,
+            documentoCpfCnpj: values.documento?.replace(/\D/g, ""),
+            biografiaAtelie: values.biografia,
+          })
+        } else {
+          await api.post("/auth/register/consumidor", {
+            nomeCompleto: values.nome,
+            enderecoEmail: values.email,
+            senhaAcesso: values.senha,
+          })
+        }
       } catch (error: unknown) {
         const candidate = error as { code?: string; response?: unknown }
         if (candidate.code !== "ERR_NETWORK" && candidate.response !== undefined) throw error

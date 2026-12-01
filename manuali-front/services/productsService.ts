@@ -2,20 +2,62 @@ import { api } from "./api";
 import type { ProductApiData, ProductSearchParams } from "@/types/product";
 import { mockProducts } from "@/lib/mock-data";
 
+type ProductApiResponse = Partial<ProductApiData> & {
+  identificadorProduto?: string;
+  tituloProduto?: string;
+  precoEmCentavos?: number;
+  estoqueDisponivel?: number;
+  nomeCategoria?: string;
+  urlImagem?: string;
+  urlImagensGaleria?: string[];
+  descricaoCompleta?: string;
+  estatutoAtivo?: boolean;
+  statusPublicacao?: string;
+  historiaPeca?: string;
+  identificadorArtesao?: string;
+};
+
 function isNetworkError(error: unknown) {
   if (typeof error !== "object" || error === null) return false;
-  const candidate = error as { code?: string; response?: unknown };
-  return candidate.code === "ERR_NETWORK" || candidate.response === undefined;
+  const candidate = error as { code?: string; isAxiosError?: boolean; response?: unknown };
+  return candidate.isAxiosError === true
+    && (candidate.code === "ERR_NETWORK" || candidate.response === undefined);
+}
+
+function normalizeProduct(product: ProductApiResponse): ProductApiData {
+  const id = product.id ?? product.identificadorProduto;
+  const nome = product.nome ?? product.tituloProduto;
+  const preco = product.preco ?? (product.precoEmCentavos === undefined
+    ? undefined
+    : product.precoEmCentavos / 100);
+
+  if (!id || !nome || preco === undefined || !Number.isFinite(preco)) {
+    throw new Error("A API retornou um produto inválido.");
+  }
+
+  return {
+    id,
+    nome,
+    preco,
+    estoque: product.estoque ?? product.estoqueDisponivel ?? 0,
+    ativo: product.ativo ?? product.estatutoAtivo ?? product.statusPublicacao !== "pausado",
+    categoria: product.categoria ?? product.nomeCategoria ?? "",
+    fotos: product.fotos ?? product.urlImagensGaleria ?? (product.urlImagem ? [product.urlImagem] : []),
+    descricao: product.descricao ?? product.descricaoCompleta ?? "",
+    historia: product.historia ?? product.historiaPeca ?? "",
+    artesaoId: product.artesaoId ?? product.identificadorArtesao ?? "",
+  };
 }
 
 export async function getAllProducts(limite?: number): Promise<ProductApiData[]> {
   try {
-    const { data } = await api.get<{ data: ProductApiData[] } | ProductApiData[]>(
+    const { data } = await api.get<{ data: ProductApiResponse[] } | ProductApiResponse[]>(
       "/produtos",
-      { params: { ativo: true, tamanho: limite ?? 20 } },
+      { params: { incluirInativos: false, limite: limite ?? 20 } },
     );
     const produtos = Array.isArray(data) ? data : data.data;
-    return limite === undefined ? produtos : produtos.slice(0, limite);
+    const normalizados = produtos.map(normalizeProduct);
+    return limite === undefined ? normalizados : normalizados.slice(0, limite);
   } catch (error) {
     if (!isNetworkError(error)) throw error;
     return limite === undefined ? mockProducts : mockProducts.slice(0, limite);
@@ -24,8 +66,8 @@ export async function getAllProducts(limite?: number): Promise<ProductApiData[]>
 
 export async function getProductById(id: string): Promise<ProductApiData> {
   try {
-    const { data } = await api.get<{ data: ProductApiData }>(`/produtos/${encodeURIComponent(id)}`);
-    return data.data;
+    const { data } = await api.get<{ data: ProductApiResponse }>(`/produtos/${encodeURIComponent(id)}`);
+    return normalizeProduct(data.data);
   } catch (error) {
     if (!isNetworkError(error)) throw error;
     const product = mockProducts.find((item) => item.id === id);
@@ -42,20 +84,21 @@ export async function searchProducts(
   const categoria = params.categoria?.trim();
 
   try {
-    const { data } = await api.get<ProductApiData[] | { data: ProductApiData[] }>(
+    const { data } = await api.get<ProductApiResponse[] | { data: ProductApiResponse[] }>(
       "/produtos",
       {
         signal,
         params: {
-          q: nome || undefined,
+          busca: nome || undefined,
           categoria: categoria || undefined,
-          ativo: params.ativo,
+          incluirInativos: params.ativo === false,
         },
       },
     );
 
     // aceita tanto [ ... ] quanto { data: [ ... ] }
-    return Array.isArray(data) ? data : (data?.data ?? []);
+    const produtos = Array.isArray(data) ? data : (data?.data ?? []);
+    return produtos.map(normalizeProduct);
   } catch (error) {
     if (!isNetworkError(error)) throw error;
 

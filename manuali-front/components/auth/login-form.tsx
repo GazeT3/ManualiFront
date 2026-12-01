@@ -30,37 +30,38 @@ export function LoginForm() {
 
   async function onSubmit(values: LoginValues) {
     try {
-      const usernameCandidates = [values.email, values.email.split("@")[0]]
       let response
-      let lastError
-      let usedMock = false
 
-      for (const username of usernameCandidates) {
-        try {
-          response = await api.post("/auth/login", {
-            username,
-            password: values.senha,
-            tipo: values.tipo === "artesao" ? "artesao" : "usuario",
-          })
-          break
-        } catch (error) {
-          lastError = error
-          const candidate = error as { code?: string; response?: unknown }
-          usedMock = candidate.code === "ERR_NETWORK" || candidate.response === undefined
-          if (usedMock) break
+      try {
+        response = await api.post("/auth/login", {
+          enderecoEmail: values.email,
+          senhaAcesso: values.senha,
+          papelDesejado: values.tipo === "artesao" ? "ARTESAO" : "CONSUMIDOR",
+        })
+      } catch (error) {
+        const candidate = error as { code?: string; response?: unknown }
+        const offline = candidate.code === "ERR_NETWORK" || candidate.response === undefined
+        if (!offline) throw error
+
+        response = {
+          data: {
+            identificadorUsuario: "mock-user",
+            nomeCompleto: values.email.split("@")[0],
+            enderecoEmail: values.email,
+            papelUsuario: values.tipo === "artesao" ? "ARTESAO" : "CONSUMIDOR",
+            tokenAcessoJwt: "manuali-mock-token",
+          },
         }
       }
 
-      if (!response && !usedMock) throw lastError
-
-      const data = response?.data?.data
-      const accessToken = data?.accessToken ?? "manuali-mock-token"
-      const refreshToken = data?.refreshToken ?? "manuali-mock-refresh-token"
-      const usuario = data?.usuario ?? {
-        id: "mock-user",
-        nome: values.email.split("@")[0],
-        email: values.email,
-        papel: values.tipo === "artesao" ? "artesao" : "comprador",
+      const data = response.data.data ?? response.data
+      const accessToken = data.tokenAcessoJwt ?? data.accessToken ?? "manuali-mock-token"
+      const refreshToken = data.refreshToken ?? accessToken
+      const usuario = {
+        id: data.identificadorUsuario ?? data.usuario?.id ?? "mock-user",
+        nome: data.nomeCompleto ?? data.usuario?.nome ?? values.email.split("@")[0],
+        email: data.enderecoEmail ?? data.usuario?.email ?? values.email,
+        papel: data.papelUsuario?.toLowerCase() ?? data.usuario?.papel ?? values.tipo,
       }
       localStorage.setItem("manuali:accessToken", accessToken)
       localStorage.setItem("manuali:refreshToken", refreshToken)
