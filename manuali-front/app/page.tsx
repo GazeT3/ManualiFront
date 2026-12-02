@@ -1,7 +1,6 @@
 "use client";
 
-import { Footer } from "@/components/layout/footer";
-import { VisitantHeader } from "@/components/layout/header";
+import { StorefrontShell } from "@/components/layout/storefront-shell";
 import { HeroBanner } from "@/components/home/hero-banner";
 import { ProductCard } from "@/components/product/product-card";
 import { SecaoDeCards } from "@/components/home/product-list";
@@ -34,8 +33,7 @@ export default function HomeMarketplace() {
   }, []);
 
   return (
-    <div>
-      <VisitantHeader />
+    <StorefrontShell>
       <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 space-y-8">
         <HeroBanner />
         <SecaoDeCards
@@ -68,7 +66,6 @@ export default function HomeMarketplace() {
           </div>
         </SecaoDeCards>
       </main>
-      <Footer />
-    </div>
+    </StorefrontShell>
   );
 }

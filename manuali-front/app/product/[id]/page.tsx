@@ -1,6 +1,5 @@
 import { Suspense } from "react";
-import { Footer } from "@/components/layout/footer";
-import { VisitantHeader } from "@/components/layout/header";
+import { StorefrontShell } from "@/components/layout/storefront-shell";
 import ProductPage from "@/components/product/product-page";
 
 export default function ProductMarketplace({
@@ -9,8 +8,7 @@ export default function ProductMarketplace({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <div>
-        <VisitantHeader/>
+    <StorefrontShell>
         <Suspense
           fallback={
             <main className="mx-auto w-full max-w-6xl px-4 py-10 md:px-8">
@@ -20,8 +18,7 @@ export default function ProductMarketplace({
         >
           <ProductRoute params={params} />
         </Suspense>
-        <Footer/>
-    </div>
+    </StorefrontShell>
   );
 }
 

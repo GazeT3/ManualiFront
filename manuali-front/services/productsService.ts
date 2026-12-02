@@ -64,6 +64,15 @@ export async function getAllProducts(limite?: number): Promise<ProductApiData[]>
   }
 }
 
+export async function getProductsByArtisan(artesaoId: string): Promise<ProductApiData[]> {
+  const { data } = await api.get<ProductApiResponse[] | { data: ProductApiResponse[] }>(
+    "/products",
+    { params: { artesaoId, incluirInativos: true } },
+  );
+  const produtos = Array.isArray(data) ? data : data.data;
+  return produtos.map(normalizeProduct);
+}
+
 export async function getProductById(id: string): Promise<ProductApiData> {
   try {
     const { data } = await api.get<ProductApiResponse | { data: ProductApiResponse }>(

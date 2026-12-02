@@ -1,13 +1,10 @@
-import { Footer } from "@/components/layout/footer";
-import { VisitantHeader } from "@/components/layout/header";
 import { CatalogPage } from "@/components/catalog/catalog-page";
+import { StorefrontShell } from "@/components/layout/storefront-shell";
 
 export default function AcervoPage() {
   return (
-    <div>
-      <VisitantHeader />
+    <StorefrontShell>
       <CatalogPage />
-      <Footer />
-    </div>
+    </StorefrontShell>
   );
 }
