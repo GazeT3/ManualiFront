@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/sheet"
 import { Menu } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
+import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button"
 
@@ -21,15 +22,15 @@ export function NavMenu() {
                     <SheetTitle><Logo /></SheetTitle>
                 </SheetHeader>
                 <nav className="flex flex-col">
-                    <a href="" className={buttonVariants({ variant: "secondary", size: "lg"})}>
+                    <Link href="/acervo" className={buttonVariants({ variant: "secondary", size: "lg"})}>
                         Acervo completo
-                    </a>
-                    <a href="" className={buttonVariants({ variant: "secondary", size: "lg", className: "Justify-start" })}>
+                    </Link>
+                    <Link href="/lojas" className={buttonVariants({ variant: "secondary", size: "lg", className: "Justify-start" })}>
                         Artesãos
-                    </a>
-                    <a href="" className={buttonVariants({ variant: "secondary", size: "lg", className: "Justify-start" })}>
+                    </Link>
+                    <Link href="/sobre" className={buttonVariants({ variant: "secondary", size: "lg", className: "Justify-start" })}>
                         Sobre nós
-                    </a>
+                    </Link>
                 </nav>
             </SheetContent>
 

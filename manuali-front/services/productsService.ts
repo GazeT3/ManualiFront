@@ -17,6 +17,27 @@ type ProductApiResponse = Partial<ProductApiData> & {
   identificadorArtesao?: string;
 };
 
+export interface ProductCategoryOption {
+  identificadorCategoria: string;
+  nomeCategoria: string;
+}
+
+export interface ProductWriteData {
+  nome: string;
+  descricao: string;
+  preco: number;
+  estoque: number;
+  ativo: boolean;
+  categoria: string;
+  fotos: string[];
+  historia: string;
+  artesaoId: string;
+}
+
+const productsApiUrl = `${new URL(
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001/api/v1",
+).origin}/api/products`;
+
 function isNetworkError(error: unknown) {
   if (typeof error !== "object" || error === null) return false;
   const candidate = error as { code?: string; isAxiosError?: boolean; response?: unknown };
@@ -71,6 +92,29 @@ export async function getProductsByArtisan(artesaoId: string): Promise<ProductAp
   );
   const produtos = Array.isArray(data) ? data : data.data;
   return produtos.map(normalizeProduct);
+}
+
+export async function getProductCategories(): Promise<ProductCategoryOption[]> {
+  const { data } = await api.get<ProductCategoryOption[]>("/categorias");
+  return data;
+}
+
+export async function createArtisanProduct(
+  product: ProductWriteData,
+): Promise<ProductApiData> {
+  const { data } = await api.post<ProductApiResponse>(productsApiUrl, product);
+  return normalizeProduct(data);
+}
+
+export async function updateArtisanProduct(
+  id: string,
+  product: ProductWriteData,
+): Promise<ProductApiData> {
+  const { data } = await api.put<ProductApiResponse>(
+    `${productsApiUrl}/${encodeURIComponent(id)}`,
+    product,
+  );
+  return normalizeProduct(data);
 }
 
 export async function getProductById(id: string): Promise<ProductApiData> {

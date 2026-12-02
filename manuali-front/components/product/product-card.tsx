@@ -12,8 +12,8 @@ import Link from "next/link"
 import { ProductCardData } from "@/types/product"
 
 import { ShoppingCartPlus } from "lucide-react"
-import Image from "next/image"
 import { useCart } from "@/components/cart/cart-context"
+import { ProductImage } from "./product-image"
 
 export function ProductCard({
     id,
@@ -28,11 +28,9 @@ export function ProductCard({
         <Link href={`/product/${id}`}>
             <Card className="relative mx-auto w-full max-w-sm pt-0 overflow-hidden">
                 <div className="absolute inset-0 z-30 aspect-video bg-black/35" />
-                <Image
+                <ProductImage
                     src={fotos[0]}
                     alt={nome}
-                    width={600}
-                    height={600}
                     className="relative z-20 aspect-video w-full object-cover"
                 />
 

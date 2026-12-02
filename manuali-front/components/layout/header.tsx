@@ -22,10 +22,10 @@ export function VisitantHeader() {
                     <Link href="/acervo" className="text-sm font-medium text-marrom-escuro hover:text-terracota transition-colors">
                         Acervo completo
                     </Link>
-                    <Link href="#" className="text-sm font-medium text-marrom-escuro hover:text-terracota transition-colors">
+                    <Link href="/lojas" className="text-sm font-medium text-marrom-escuro hover:text-terracota transition-colors">
                         Artesãos
                     </Link>
-                    <Link href="#" className="text-sm font-medium text-marrom-escuro hover:text-terracota transition-colors">
+                    <Link href="/sobre" className="text-sm font-medium text-marrom-escuro hover:text-terracota transition-colors">
                         Sobre nós
                     </Link>
                 </nav>
