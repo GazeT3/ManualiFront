@@ -39,28 +39,28 @@ const PRODUTOS_RELACIONADOS = [
     nome: "Vaso de cerâmica",
     descricao: "Modelado e pintado à mão",
     preco: 129.9,
-    foto: IMAGEM_PADRAO,
+    fotos: [IMAGEM_PADRAO],
   },
   {
     id: "relacionado-2",
     nome: "Cesto de palha",
     descricao: "Trançado com fibras naturais",
     preco: 89.9,
-    foto: IMAGEM_PADRAO,
+    fotos: [IMAGEM_PADRAO],
   },
   {
     id: "relacionado-3",
     nome: "Tábua de madeira",
     descricao: "Acabamento artesanal",
     preco: 74.5,
-    foto: IMAGEM_PADRAO,
+    fotos: [IMAGEM_PADRAO],
   },
   {
     id: "relacionado-4",
     nome: "Manta de tear",
     descricao: "Tecida em tear manual",
     preco: 189,
-    foto: IMAGEM_PADRAO,
+    fotos: [IMAGEM_PADRAO],
   },
 ]
 
@@ -263,7 +263,7 @@ export default function ProductPage({ id }: { id: string }) {
               disabled={!inStock}
               onClick={() =>
                 addItem(
-                  { id: product.id, nome: product.nome, preco: product.preco },
+                  { id: product.id, name: product.nome, price: product.preco },
                   quantity,
                 )
               }

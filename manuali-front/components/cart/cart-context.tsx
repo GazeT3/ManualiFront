@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useState, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 
 export interface CartItem {
   id: string
@@ -12,8 +12,10 @@ export interface CartItem {
 
 interface CartProduct {
   id: string
-  name: string
+  name?: string
+  nome?: string
   price: number
+  preco?: number
   artisan?: string
 }
 
@@ -21,14 +23,39 @@ interface CartContextValue {
   items: CartItem[]
   addItem: (product: CartProduct, quantity?: number) => void
   updateQuantity: (id: string, delta: number) => void
+  clearCart: () => void
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
+const CART_STORAGE_KEY = "manuali:cart"
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
+  const [hydrated, setHydrated] = useState(false)
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(CART_STORAGE_KEY)
+      if (stored) setItems(JSON.parse(stored) as CartItem[])
+    } catch {
+      setItems([])
+    } finally {
+      setHydrated(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!hydrated) return
+    try {
+      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items))
+    } catch {
+      // O carrinho continua disponível apenas durante esta sessão.
+    }
+  }, [items, hydrated])
 
   const addItem = (product: CartProduct, quantity = 1) => {
+    const name = product.name ?? product.nome ?? "Produto artesanal"
+    const price = product.price ?? product.preco ?? 0
     setItems((current) => {
       const existing = current.find((item) => item.id === product.id)
 
@@ -44,9 +71,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         ...current,
         {
           id: product.id,
-          name: product.name,
+          name,
           artisan: product.artisan ?? "Artesão local",
-          price: product.price,
+          price,
           quantity,
         },
       ]
@@ -65,8 +92,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     )
   }
 
+  const clearCart = () => setItems([])
+
   return (
-    <CartContext.Provider value={{ items, addItem, updateQuantity }}>
+    <CartContext.Provider value={{ items, addItem, updateQuantity, clearCart }}>
       {children}
     </CartContext.Provider>
   )

@@ -1,0 +1,86 @@
+[
+  {
+    "product_id": "P01",
+    "name": "Arroz 5kg",
+    "category": "mercearia",
+    "unit": "un",
+    "ativo": true
+  },
+  {
+    "product_id": "P02",
+    "name": "Feijao 1kg",
+    "category": "mercearia",
+    "unit": "un",
+    "ativo": true
+  },
+  {
+    "product_id": "P03",
+    "name": "Oleo 900ml",
+    "category": "mercearia",
+    "unit": "un",
+    "ativo": true
+  },
+  {
+    "product_id": "P04",
+    "name": "Cafe 500g",
+    "category": "mercearia",
+    "unit": "un",
+    "ativo": true
+  },
+  {
+    "product_id": "P05",
+    "name": "Sabonete",
+    "category": "higiene",
+    "unit": "un",
+    "ativo": true
+  },
+  {
+    "product_id": "P06",
+    "name": "Shampoo 400ml",
+    "category": "higiene",
+    "unit": "un",
+    "ativo": true
+  },
+  {
+    "product_id": "P07",
+    "name": "Pasta de dente",
+    "category": "higiene",
+    "unit": "un",
+    "ativo": true
+  },
+  {
+    "product_id": "P08",
+    "name": "Fone Bluetooth",
+    "category": "eletronicos_pequenos",
+    "unit": "un",
+    "ativo": true
+  },
+  {
+    "product_id": "P09",
+    "name": "Carregador USB-C",
+    "category": "eletronicos_pequenos",
+    "unit": "un",
+    "ativo": true
+  },
+  {
+    "product_id": "P10",
+    "name": "Mouse sem fio",
+    "category": "eletronicos_pequenos",
+    "unit": "un",
+    "ativo": true
+  },
+  {
+    "product_id": "P11",
+    "name": "Acucar 1kg",
+    "category": "mercearia",
+    "unit": "un",
+    "ativo": true
+  },
+  {
+    "product_id": "P12",
+    "name": "Papel higienico 12un",
+    "category": "higiene",
+    "unit": "un",
+    "ativo": true
+  }
+]

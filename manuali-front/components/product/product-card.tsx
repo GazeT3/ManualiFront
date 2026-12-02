@@ -52,7 +52,7 @@ export function ProductCard({
                         onClick={(event) => {
                             event.preventDefault()
                             event.stopPropagation()
-                            addItem({ id, nome, preco })
+                            addItem({ id, name: nome, price: preco })
                         }}
                     >
                         <ShoppingCartPlus className="size-4" />

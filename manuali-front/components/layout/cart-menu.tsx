@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ShoppingCart, Trash2, Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -95,7 +96,12 @@ export function CartMenu() {
                 {totalPrice.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </span>
             </div>
-            <Button className="w-full mb-2" size="lg">
+            <Button
+              className="w-full mb-2"
+              size="lg"
+              render={<Link href="/checkout/pagamento" />}
+              nativeButton={false}
+            >
               Finalizar pedido
             </Button>
           </div>

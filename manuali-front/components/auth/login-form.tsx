@@ -22,14 +22,14 @@ export function LoginForm() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { tipo: "artesao", email: "", senha: "" },
   })
 
-  const tipo = watch("tipo")
+  const tipo = useWatch({ control, name: "tipo" })
 
   async function onSubmit(values: LoginValues) {
     setErroGeral(null)
@@ -63,8 +63,18 @@ export function LoginForm() {
 
       <Tabs value={tipo} onValueChange={(v) => setValue("tipo", v as UserType)}>
         <TabsList>
-          <TabsTrigger value="artesao">Artesão</TabsTrigger>
-          <TabsTrigger value="consumidor">Consumidor</TabsTrigger>
+          <TabsTrigger
+            value="artesao"
+            className="data-[active]:!bg-primary data-[active]:text-primary-foreground"
+          >
+            Artesão
+          </TabsTrigger>
+          <TabsTrigger
+            value="consumidor"
+            className="data-[active]:!bg-primary data-[active]:text-primary-foreground"
+          >
+            Consumidor
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 

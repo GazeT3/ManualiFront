@@ -28,7 +28,7 @@ export function RegistroForm() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<RegistroValues>({
     resolver: zodResolver(registroSchema),
@@ -39,10 +39,13 @@ export function RegistroForm() {
       senha: "",
       documento: "",
       biografia: "",
+      experiencia: "",
+      telefone: "",
+      cep: "",
     },
   })
 
-  const tipo = watch("tipo")
+  const tipo = useWatch({ control, name: "tipo" })
   const isArtesao = tipo === "artesao"
 
   async function onSubmit(values: RegistroValues) {
@@ -139,6 +142,19 @@ export function RegistroForm() {
         />
       </FormField>
 
+      {!isArtesao && (
+        <FormField label="CEP (obrigatório)" htmlFor="cep" error={errors.cep?.message}>
+          <Input
+            id="cep"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            placeholder="00000-000"
+            aria-invalid={!!errors.cep}
+            {...register("cep")}
+          />
+        </FormField>
+      )}
+
       {isArtesao && (
         <>
           <FormField
@@ -156,7 +172,7 @@ export function RegistroForm() {
           </FormField>
 
           <FormField
-            label="Biografia / História do seu Ateliê"
+            label="Biografia / História do seu Ateliê (opcional)"
             htmlFor="biografia"
             error={errors.biografia?.message}
           >
@@ -166,6 +182,36 @@ export function RegistroForm() {
               placeholder="Conte um pouco sobre sua trajetória com o artesanato, materiais que utiliza e sua história..."
               aria-invalid={!!errors.biografia}
               {...register("biografia")}
+            />
+          </FormField>
+
+          <FormField
+            label="Experiência (opcional)"
+            htmlFor="experiencia"
+            error={errors.experiencia?.message}
+          >
+            <Textarea
+              id="experiencia"
+              rows={3}
+              placeholder="Ex.: anos de atuação, técnicas e especialidades"
+              aria-invalid={!!errors.experiencia}
+              {...register("experiencia")}
+            />
+          </FormField>
+
+          <FormField
+            label="Telefone (opcional)"
+            htmlFor="telefone"
+            error={errors.telefone?.message}
+          >
+            <Input
+              id="telefone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="(00) 00000-0000"
+              aria-invalid={!!errors.telefone}
+              {...register("telefone")}
             />
           </FormField>
         </>

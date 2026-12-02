@@ -1,16 +1,12 @@
 import {
     Sheet,
-    SheetClose,
     SheetContent,
-    SheetDescription,
-    SheetFooter,
     SheetHeader,
     SheetTitle,
     SheetTrigger,
 } from "@/components/ui/sheet"
 import { Menu } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
-import { cn } from "@/lib/utils";
 
 import { buttonVariants } from "@/components/ui/button"
 

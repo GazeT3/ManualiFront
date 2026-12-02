@@ -70,9 +70,9 @@ export function UserMenu({ isLoggedIn = false }: UserMenuProps) {
           <UserIcon />
           Minha conta
         </DropdownMenuItem>
-        <DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/meus-pedidos" />}>
           <Box />
-          Meus pedidos
+          Minhas compras
         </DropdownMenuItem>
         <DropdownMenuItem>
           <Star />
