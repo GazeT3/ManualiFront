@@ -1,4 +1,8 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -18,16 +22,31 @@ import {
   Star,
   LogOutIcon,
 } from "lucide-react";
+import { limparSessao, obterSessao } from "@/lib/auth";
 
 interface UserMenuProps {
   isLoggedIn?: boolean; // Você também pode passar o objeto 'user?: User | null'
 }
 
 export function UserMenu({ isLoggedIn = false }: UserMenuProps) {
+  const router = useRouter();
+  const [sessaoAtiva, setSessaoAtiva] = useState(isLoggedIn);
+
+  useEffect(() => {
+    setSessaoAtiva(isLoggedIn || !!obterSessao());
+  }, [isLoggedIn]);
+
+  function handleLogout() {
+    limparSessao();
+    setSessaoAtiva(false);
+    router.push("/login");
+    router.refresh();
+  }
+
   // 1. Se não estiver logado, retorna apenas o botão de Entrar
-  if (!isLoggedIn) {
+  if (!sessaoAtiva) {
     return (
-      <Button render={<Link href="/login" />}>
+      <Button nativeButton={false} render={<Link href="/login" />}>
         Entrar
       </Button>
     );
@@ -60,7 +79,7 @@ export function UserMenu({ isLoggedIn = false }: UserMenuProps) {
           Minhas avaliações
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive">
+        <DropdownMenuItem variant="destructive" onClick={handleLogout}>
           <LogOutIcon />
           Sair
         </DropdownMenuItem>

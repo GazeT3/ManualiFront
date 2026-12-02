@@ -1,7 +1,9 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
-import { useForm, useWatch } from "react-hook-form"
+import { useRouter } from "next/navigation"
+import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -9,12 +11,13 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FormField } from "@/components/auth/form-field"
 import { PasswordInput } from "@/components/auth/password-input"
 import { loginSchema, type LoginValues, type UserType } from "@/lib/validations/auth"
-import { api } from "@/services/api"
-import { useRouter } from "next/navigation"
-import { toast } from "sonner"
+import api from "@/services/api"
+import { salvarSessao, type SessaoUsuario } from "@/lib/auth"
 
 export function LoginForm() {
   const router = useRouter()
+  const [erroGeral, setErroGeral] = useState<string | null>(null)
+
   const {
     register,
     handleSubmit,
@@ -29,48 +32,23 @@ export function LoginForm() {
   const tipo = useWatch({ control, name: "tipo" })
 
   async function onSubmit(values: LoginValues) {
+    setErroGeral(null)
     try {
-      let response
-
-      try {
-        response = await api.post("/auth/login", {
-          enderecoEmail: values.email,
-          senhaAcesso: values.senha,
-          papelDesejado: values.tipo === "artesao" ? "ARTESAO" : "CONSUMIDOR",
-        })
-      } catch (error) {
-        const candidate = error as { code?: string; response?: unknown }
-        const offline = candidate.code === "ERR_NETWORK" || candidate.response === undefined
-        if (!offline) throw error
-
-        response = {
-          data: {
-            identificadorUsuario: "mock-user",
-            nomeCompleto: values.email.split("@")[0],
-            enderecoEmail: values.email,
-            papelUsuario: values.tipo === "artesao" ? "ARTESAO" : "CONSUMIDOR",
-            tokenAcessoJwt: "manuali-mock-token",
-          },
-        }
-      }
-
-      const data = response.data.data ?? response.data
-      const accessToken = data.tokenAcessoJwt ?? data.accessToken ?? "manuali-mock-token"
-      const refreshToken = data.refreshToken ?? accessToken
-      const usuario = {
-        id: data.identificadorUsuario ?? data.usuario?.id ?? "mock-user",
-        nome: data.nomeCompleto ?? data.usuario?.nome ?? values.email.split("@")[0],
-        email: data.enderecoEmail ?? data.usuario?.email ?? values.email,
-        papel: data.papelUsuario?.toLowerCase() ?? data.usuario?.papel ?? values.tipo,
-      }
-      localStorage.setItem("manuali:accessToken", accessToken)
-      localStorage.setItem("manuali:refreshToken", refreshToken)
-      localStorage.setItem("manuali:user", JSON.stringify(usuario))
-      toast.success("Login realizado com sucesso!")
-      router.push(values.tipo === "artesao" ? "/acervo" : "/")
-      router.refresh()
-    } catch {
-      toast.error("E-mail/usuário ou senha inválidos")
+      const papelDesejado = values.tipo === "artesao" ? "ARTESAO" : "CONSUMIDOR"
+      const { data } = await api.post<SessaoUsuario>("/auth/login", {
+        enderecoEmail: values.email,
+        senhaAcesso: values.senha,
+        papelDesejado,
+      })
+      salvarSessao(data)
+      router.push("/")
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.erro ||
+        err?.response?.data?.mensagem ||
+        err?.message ||
+        "Não foi possível entrar."
+      setErroGeral(String(msg))
     }
   }
 
@@ -133,8 +111,14 @@ export function LoginForm() {
         />
       </FormField>
 
+      {erroGeral && (
+        <p className="text-sm text-destructive" role="alert">
+          {erroGeral}
+        </p>
+      )}
+
       <Button type="submit" size="lg" disabled={isSubmitting}>
-        Entrar no espaço
+        {isSubmitting ? "Entrando..." : "Entrar no espaço"}
       </Button>
 
       <p className="text-center text-sm text-muted-foreground">
