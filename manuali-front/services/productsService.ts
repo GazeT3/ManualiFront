@@ -1,4 +1,4 @@
-import { api } from "./api";
+import api from "./api";
 import type { ProductApiData, ProductSearchParams } from "@/types/product";
 
 export async function getAllProducts(limite?: number): Promise<ProductApiData[]> {

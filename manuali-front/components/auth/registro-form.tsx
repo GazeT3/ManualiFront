@@ -1,6 +1,8 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
@@ -10,6 +12,8 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { FormField } from "@/components/auth/form-field"
 import { PasswordInput } from "@/components/auth/password-input"
 import { registroSchema, type RegistroValues, type UserType } from "@/lib/validations/auth"
+import api from "@/services/api"
+import { salvarSessao, type SessaoUsuario } from "@/lib/auth"
 
 const tipoOptions: { value: UserType; label: string }[] = [
   { value: "artesao", label: "Quero vender (Artesão)" },
@@ -17,6 +21,9 @@ const tipoOptions: { value: UserType; label: string }[] = [
 ]
 
 export function RegistroForm() {
+  const router = useRouter()
+  const [erroGeral, setErroGeral] = useState<string | null>(null)
+
   const {
     register,
     handleSubmit,
@@ -39,8 +46,37 @@ export function RegistroForm() {
   const isArtesao = tipo === "artesao"
 
   async function onSubmit(values: RegistroValues) {
-    // TODO: integrar com a API de cadastro
-    console.log("registro", values)
+    setErroGeral(null)
+    try {
+      const endpoint =
+        values.tipo === "artesao" ? "/auth/register/artesao" : "/auth/register/consumidor"
+      const payload =
+        values.tipo === "artesao"
+          ? {
+              nomeCompleto: values.nome,
+              enderecoEmail: values.email,
+              senhaAcesso: values.senha,
+              documentoCpfCnpj: values.documento,
+              biografiaAtelie: values.biografia,
+            }
+          : {
+              nomeCompleto: values.nome,
+              enderecoEmail: values.email,
+              senhaAcesso: values.senha,
+            }
+
+      const { data } = await api.post<SessaoUsuario>(endpoint, payload)
+      salvarSessao(data)
+      router.push("/")
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.erro ||
+        err?.response?.data?.mensagem ||
+        err?.response?.data?.detalhes?.[0]?.mensagem ||
+        err?.message ||
+        "Não foi possível concluir o cadastro."
+      setErroGeral(String(msg))
+    }
   }
 
   return (
@@ -135,8 +171,14 @@ export function RegistroForm() {
         </>
       )}
 
+      {erroGeral && (
+        <p className="text-sm text-destructive" role="alert">
+          {erroGeral}
+        </p>
+      )}
+
       <Button type="submit" size="lg" disabled={isSubmitting}>
-        Concluir cadastro
+        {isSubmitting ? "Cadastrando..." : "Concluir cadastro"}
       </Button>
 
       <p className="text-center text-sm text-muted-foreground">

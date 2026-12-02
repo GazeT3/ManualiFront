@@ -1,6 +1,8 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Button } from "@/components/ui/button"
@@ -9,8 +11,13 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FormField } from "@/components/auth/form-field"
 import { PasswordInput } from "@/components/auth/password-input"
 import { loginSchema, type LoginValues, type UserType } from "@/lib/validations/auth"
+import api from "@/services/api"
+import { salvarSessao, type SessaoUsuario } from "@/lib/auth"
 
 export function LoginForm() {
+  const router = useRouter()
+  const [erroGeral, setErroGeral] = useState<string | null>(null)
+
   const {
     register,
     handleSubmit,
@@ -25,8 +32,24 @@ export function LoginForm() {
   const tipo = watch("tipo")
 
   async function onSubmit(values: LoginValues) {
-    // TODO: integrar com a API de autenticação
-    console.log("login", values)
+    setErroGeral(null)
+    try {
+      const papelDesejado = values.tipo === "artesao" ? "ARTESAO" : "CONSUMIDOR"
+      const { data } = await api.post<SessaoUsuario>("/auth/login", {
+        enderecoEmail: values.email,
+        senhaAcesso: values.senha,
+        papelDesejado,
+      })
+      salvarSessao(data)
+      router.push("/")
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.erro ||
+        err?.response?.data?.mensagem ||
+        err?.message ||
+        "Não foi possível entrar."
+      setErroGeral(String(msg))
+    }
   }
 
   return (
@@ -78,8 +101,14 @@ export function LoginForm() {
         />
       </FormField>
 
+      {erroGeral && (
+        <p className="text-sm text-destructive" role="alert">
+          {erroGeral}
+        </p>
+      )}
+
       <Button type="submit" size="lg" disabled={isSubmitting}>
-        Entrar no espaço
+        {isSubmitting ? "Entrando..." : "Entrar no espaço"}
       </Button>
 
       <p className="text-center text-sm text-muted-foreground">
