@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react"
 import { Minus, Plus } from "lucide-react"
-import Image from "next/image"
 
 import {
   Breadcrumb,
@@ -25,6 +24,7 @@ import { getProductById } from "@/services/productsService"
 import type { ProductApiData } from "@/types/product"
 import { useCart } from "@/components/cart/cart-context"
 import { ProductCard } from "./product-card"
+import { ProductImage } from "./product-image"
 
 const brl = (value: number) =>
   value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
@@ -158,19 +158,12 @@ export default function ProductPage({ id }: { id: string }) {
       <section className="grid gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-8">
         <div className="flex flex-col gap-3 md:flex-row-reverse md:items-start">
           <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted md:flex-1">
-            {selectedImage ? (
-              <Image
-                src={selectedImage}
-                alt={product.nome}
-                fill
-                sizes="(min-width: 768px) 55vw, 100vw"
-                className="object-cover"
-              />
-            ) : (
-              <div className="flex size-full items-center justify-center text-sm text-muted-foreground">
-                Imagem indisponível
-              </div>
-            )}
+            <ProductImage
+              key={selectedImage}
+              src={selectedImage}
+              alt={product.nome}
+              className="size-full object-cover"
+            />
           </div>
 
           {product.fotos.length > 1 && (
@@ -184,11 +177,9 @@ export default function ProductPage({ id }: { id: string }) {
                   aria-current={selected === index}
                   className="aspect-square w-16 shrink-0 overflow-hidden rounded-md border bg-muted aria-[current=true]:ring-2 aria-[current=true]:ring-ring md:w-full"
                 >
-                  <Image
+                  <ProductImage
                     src={foto}
                     alt=""
-                    width={80}
-                    height={80}
                     className="size-full object-cover"
                   />
                 </button>

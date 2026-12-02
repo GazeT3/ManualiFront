@@ -4,18 +4,18 @@ import * as React from "react"
 import { NavMain } from "@/components/nav-main"
 import { DashboardSidebarFrame } from "@/components/layout/dashboard-sidebar-frame"
 import {
-  Boxes,
   LayoutDashboardIcon,
   Package,
   ShoppingBag,
+  UserRound,
 } from "lucide-react"
 
 const data = {
   navMain: [
-    { title: "Dashboard", url: "#", icon: <LayoutDashboardIcon /> },
-    { title: "Meus Produtos", url: "#", icon: <Package /> },
-    { title: "Estoque", url: "#", icon: <Boxes /> },
-    { title: "Pedidos", url: "#", icon: <ShoppingBag /> },
+    { title: "Dashboard", url: "/artesao", icon: <LayoutDashboardIcon /> },
+    { title: "Produtos", url: "/artesao/produtos", icon: <Package /> },
+    { title: "Pedidos", url: "/artesao/pedidos", icon: <ShoppingBag /> },
+    { title: "Minha loja", url: "/artesao/loja", icon: <UserRound /> },
   ],
 }
 export function ArtisanSidebar({
