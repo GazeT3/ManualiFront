@@ -20,19 +20,19 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Edite `APIManuali/.env` e ajuste `DATABASE_URL` para o seu PostgreSQL. O exemplo espera um banco chamado `manuali`; crie-o antes de continuar. Os demais valores do `.env.example` são adequados para desenvolvimento local.
+Edite `APIManuali/.env` e troque `SUA_SENHA` em `DATABASE_URL` pela senha do usuário `postgres`. Os demais valores do `.env.example` são adequados para desenvolvimento local. O banco `manuali` não precisa existir: o Prisma o cria no passo seguinte.
 
-Prepare o banco e crie os dados de demonstração:
+Crie as tabelas e os dados de demonstração:
 
 ```powershell
-npx prisma migrate deploy
-node --env-file=.env prisma/seed.js
+npm run db:migrate
+npm run db:seed
 ```
 
-Inicie a API na porta 3001:
+Inicie a API na porta 3001 (o `.env` é carregado automaticamente):
 
 ```powershell
-node --env-file=.env --watch src/index.js
+npm run dev
 ```
 
 Confira se está disponível em <http://localhost:3001/health>. A documentação Swagger fica em <http://localhost:3001/api-docs>.
@@ -46,11 +46,13 @@ cd manuali-front
 npm install
 ```
 
-Crie `manuali-front/.env.local` com:
+Copie `manuali-front/.env.example` para `manuali-front/.env.local`:
 
-```env
-NEXT_PUBLIC_API_URL=http://localhost:3001/api/v1
+```powershell
+Copy-Item .env.example .env.local
 ```
+
+O valor padrão (`NEXT_PUBLIC_API_URL=http://localhost:3001/api/v1`) aponta para a API local.
 
 Inicie a aplicação:
 
@@ -113,6 +115,22 @@ Use a opção de perfil correspondente na tela `/login`. O cadastro público cri
 - `/admin/relatorios` — relatórios
 
 O acesso às áreas protegidas é limitado ao perfil correspondente. `/dashboard` encaminha o usuário autenticado para a área inicial do seu perfil.
+
+## Deploy (Vercel)
+
+O frontend é publicado na [Vercel](https://vercel.com) e consome a API publicada no Render (veja o README do `APIManuali`).
+
+| Item | Valor |
+|---|---|
+| Frontend | `https://<seu-projeto>.vercel.app` |
+| API | `https://<sua-api>.onrender.com` |
+
+1. Na Vercel, **Add New > Project** e importe o repositório `ManualiFront`.
+2. Em **Root Directory**, selecione `manuali-front` (o framework Next.js é detectado sozinho).
+3. Em **Environment Variables**, crie `NEXT_PUBLIC_API_URL` com a URL pública da API + `/api/v1`, por exemplo `https://manuali-api.onrender.com/api/v1`.
+4. Clique em **Deploy**. Cada push na branch de produção gera um novo deploy.
+
+`NEXT_PUBLIC_API_URL` é embutida no bundle durante o build: se a URL da API mudar, refaça o deploy na Vercel.
 
 ## Comandos úteis
 
