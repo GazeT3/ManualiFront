@@ -2,6 +2,14 @@
 
 Aplicação web da Manuali para compradores, artesãos e administradores. O frontend usa Next.js e se comunica com a API real do repositório irmão `APIManuali`; a `fake-api` não é necessária para executar esta integração.
 
+## Demonstração
+
+| Item | Link |
+|---|---|
+| Vídeo do fluxo completo | https://youtu.be/6jiljP8BXx4 |
+| Aplicação publicada | https://manuali-front.vercel.app |
+| Documentação da API (Swagger) | https://manuali-api.onrender.com/api-docs |
+
 ## Requisitos
 
 - Node.js 20.9 ou superior e npm
@@ -122,8 +130,10 @@ O frontend é publicado na [Vercel](https://vercel.com) e consome a API publicad
 
 | Item | Valor |
 |---|---|
-| Frontend | `https://<seu-projeto>.vercel.app` |
-| API | `https://<sua-api>.onrender.com` |
+| Frontend | https://manuali-front.vercel.app |
+| API | https://manuali-api.onrender.com |
+
+> A Vercel publica a partir do fork `GazeT3/ManualiFront` (branch `main`). Depois de cada merge na `main` deste repositório, abra o fork e clique em **Sync fork → Update branch** para disparar o novo deploy.
 
 1. Na Vercel, **Add New > Project** e importe o repositório `ManualiFront`.
 2. Em **Root Directory**, selecione `manuali-front` (o framework Next.js é detectado sozinho).
